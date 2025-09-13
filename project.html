@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sustainable Agriculture</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {margin:0; font-family: Arial, sans-serif; background:#f4f9f4;}
+    /* Login Section */
+    #loginSection {height:100vh; display:flex; justify-content:center; align-items:center; background:linear-gradient(135deg,#6dd5ed,#2193b0);}
+    .login-box {background:white; padding:30px; border-radius:12px; box-shadow:0 6px 15px rgba(0,0,0,0.2); width:320px; text-align:center;}
+    .error {color:red; font-size:14px; margin-top:5px;}
+    .pass-box {display:flex; align-items:center;}
+    .pass-box input {flex:1;}
+    .pass-box button {margin-left:5px; padding:5px 10px; font-size:12px; cursor:pointer;}
+    button {margin-top:15px; padding:10px; background:#2e7d32; color:white; border:none; border-radius:5px; cursor:pointer;}
+    button:hover {background:#1b5e20;}
+
+    /* Dashboard Layout */
+    #app {display:flex; height:100vh;}
+    .sidebar {width:240px; background:#2e7d32; color:white; padding:20px; box-sizing:border-box;}
+    .sidebar h2 {margin-top:0; font-size:20px; text-align:center;}
+    .sidebar a {display:block; color:white; padding:10px; margin:5px 0; text-decoration:none; border-radius:5px;}
+    .sidebar a:hover {background:#1b5e20;}
+    .logout {background:#c62828 !important;}
+    .logout:hover {background:#8e0000 !important;}
+    .content {flex:1; padding:20px; overflow-y:auto;}
+    .title {text-align:center; font-size:30px; font-weight:bold; margin-bottom:20px; color:#2e7d32;}
+    .container {background:white; padding:20px; border-radius:10px; box-shadow:0 4px 8px rgba(0,0,0,0.1); margin-bottom:20px;}
+    label {display:block; margin-top:10px; font-weight:bold;}
+    input {width:100%; padding:8px; margin-top:5px;}
+    .result {margin-top:15px; font-weight:bold; text-align:center;}
+    canvas {max-width:700px; display:block; margin:20px auto; background:#fff; border-radius:10px;}
+    .hidden {display:none;}
+  </style>
+</head>
+<body>
+
+  <!-- Login -->
+  <section id="loginSection" class="hidden">
+    <div class="login-box">
+      <div id="loginForm">
+        <h2>Login</h2>
+        <input type="text" id="loginUser" placeholder="Username">
+        <div class="pass-box">
+          <input type="password" id="loginPass" placeholder="Password">
+          <button type="button" onclick="togglePassword('loginPass')">👁️</button>
+        </div>
+        <button onclick="login()">Login</button>
+        <p id="loginError" class="error"></p>
+        <p>Don’t have an account? <a href="#" onclick="showSignup()">Sign Up</a></p>
+      </div>
+      <div id="signupForm" class="hidden">
+        <h2>Sign Up</h2>
+        <input type="text" id="signupUser" placeholder="Choose Username">
+        <div class="pass-box">
+          <input type="password" id="signupPass" placeholder="Choose Password">
+          <button type="button" onclick="togglePassword('signupPass')">👁️</button>
+        </div>
+        <button onclick="signup()">Sign Up</button>
+        <p id="signupError" class="error"></p>
+        <p>Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <div id="app" class="hidden">
+    <div class="sidebar">
+      <h2>Agriculture</h2>
+      <a href="#" onclick="showPage('home')">🏠 Home</a>
+      <a href="#" onclick="showPage('crop')">🌱 Crop Recommendation</a>
+      <a href="#" onclick="showPage('yield')">📊 Yield Prediction</a>
+      <a href="#" onclick="showPage('graphs')">📈 Graphs</a>
+      <a href="#" onclick="showPage('contact')">📞 Contact</a>
+      <a href="#" class="logout" onclick="logout()">🚪 Logout</a>
+    </div>
+    <div class="content">
+      <div class="title">🌾 Sustainable Agriculture 🌾</div>
+
+      <!-- Home page with everything -->
+      <section id="home" class="container">
+        <h2>About Project</h2>
+        <p>The Sustainable Agriculture project is designed to assist farmers by providing crop recommendations, yield predictions, and data visualization. It aims to improve productivity while conserving resources and promoting eco-friendly practices.</p>
+        
+        <h2>Practices</h2>
+        <ul>
+          <li><b>Organic Farming</b> – Reduces dependency on chemical fertilizers and pesticides.</li>
+          <li><b>Water Conservation</b> – Efficient irrigation systems and rainwater harvesting.</li>
+          <li><b>Crop Rotation</b> – Improves soil fertility and reduces pests.</li>
+          <li><b>Agroforestry</b> – Integrating trees with crops for biodiversity.</li>
+          <li><b>Renewable Energy</b> – Using solar, wind, or bio-energy in agriculture.</li>
+        </ul>
+
+        <h2>Resources</h2>
+        <ul>
+          <li><a href="https://www.fao.org/sustainability/en/" target="_blank">FAO: Sustainable Agriculture</a></li>
+          <li><a href="https://www.un.org/sustainabledevelopment/sustainable-consumption-production/" target="_blank">United Nations – Responsible Production</a></li>
+          <li><a href="https://agrifarming.in/" target="_blank">AgriFarming Resources</a></li>
+          <li><a href="https://icar.org.in/" target="_blank">Indian Council of Agricultural Research</a></li>
+        </ul>
+      </section>
+
+      <!-- Crop Recommendation -->
+      <section id="crop" class="container hidden">
+        <h2>🌱 Crop Recommendation</h2>
+        <label>Nitrogen:</label><input type="number" id="nitrogen">
+        <label>Phosphorus:</label><input type="number" id="phosphorus">
+        <label>Potassium:</label><input type="number" id="potassium">
+        <label>Temperature (°C):</label><input type="number" id="temperature">
+        <label>Humidity (%):</label><input type="number" id="humidity">
+        <label>pH:</label><input type="number" id="ph">
+        <label>Rainfall (mm):</label><input type="number" id="rainfall">
+        <button onclick="recommendCrop()">Get Recommendation</button>
+        <div id="cropResult" class="result"></div>
+      </section>
+
+      <!-- Yield Prediction -->
+      <section id="yield" class="container hidden">
+        <h2>📊 Crop Yield Prediction</h2>
+        <label>Rainfall (mm/year):</label><input type="number" id="rainfallYear">
+        <label>Average Temperature (°C):</label><input type="number" id="avgTemp">
+        <label>Fertilizer/Pesticide Usage (kg/ha):</label><input type="number" id="fertilizer">
+        <label>Area of Cultivation (ha):</label><input type="number" id="area">
+        <button onclick="predictYield()">Predict Yield</button>
+        <div id="yieldResult" class="result"></div>
+      </section>
+
+      <!-- Graphs -->
+      <section id="graphs" class="container hidden">
+        <h2>📈 Crop Data Graphs</h2>
+        <label>Nitrogen:</label><input type="number" id="g_nitrogen">
+        <label>Phosphorus:</label><input type="number" id="g_phosphorus">
+        <label>Potassium:</label><input type="number" id="g_potassium">
+        <label>Temperature (°C):</label><input type="number" id="g_temperature">
+        <label>Humidity (%):</label><input type="number" id="g_humidity">
+        <label>pH:</label><input type="number" id="g_ph">
+        <label>Rainfall (mm):</label><input type="number" id="g_rainfall">
+        <button onclick="showGraph()">Show Graph</button>
+        <div id="graphResult" class="result"></div>
+        <canvas id="cropChart"></canvas>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" class="container hidden">
+        <h2>📞 Contact</h2>
+        <p>Email: <b>divvelaajay2005@gmail.com</b></p>
+        <p>Phone: <b>+91-9032202925</b></p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function(){
+      if(localStorage.getItem("currentUser")){
+        document.getElementById("app").classList.remove("hidden");
+        showPage("home");
+      } else {
+        document.getElementById("loginSection").classList.remove("hidden");
+      }
+    });
+
+    function togglePassword(id){
+      let input=document.getElementById(id);
+      input.type=(input.type==="password")?"text":"password";
+    }
+    function showSignup(){document.getElementById("loginForm").classList.add("hidden");document.getElementById("signupForm").classList.remove("hidden");}
+    function showLogin(){document.getElementById("signupForm").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");}
+
+    function signup(){
+      let user=document.getElementById("signupUser").value.trim();
+      let pass=document.getElementById("signupPass").value.trim();
+      let users=JSON.parse(localStorage.getItem("users"))||{};
+      if(!user||!pass){document.getElementById("signupError").innerText="⚠️ Enter username and password!";return;}
+      if(users[user]){document.getElementById("signupError").innerText="⚠️ Username already exists!";}
+      else{users[user]=pass;localStorage.setItem("users",JSON.stringify(users));alert("✅ Account created! Please login.");showLogin();}
+    }
+
+    function login(){
+      let user=document.getElementById("loginUser").value.trim();
+      let pass=document.getElementById("loginPass").value.trim();
+      let users=JSON.parse(localStorage.getItem("users"))||{};
+      if(!user||!pass){document.getElementById("loginError").innerText="⚠️ Enter username and password!";return;}
+      if(!users[user]){document.getElementById("loginError").innerText="❌ User not found!";}
+      else if(users[user]!==pass){document.getElementById("loginError").innerText="❌ Incorrect password!";}
+      else{
+        localStorage.setItem("currentUser",user);
+        document.getElementById("loginSection").style.display="none";
+        document.getElementById("app").classList.remove("hidden");
+        showPage("home");
+      }
+    }
+
+    function logout(){
+      localStorage.removeItem("currentUser");
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("loginSection").style.display="flex";
+    }
+
+    function showPage(id){
+      document.querySelectorAll(".content section").forEach(s=>s.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function recommendCrop(){
+      let n=+document.getElementById("nitrogen").value;
+      let p=+document.getElementById("phosphorus").value;
+      let k=+document.getElementById("potassium").value;
+      let t=+document.getElementById("temperature").value;
+      let h=+document.getElementById("humidity").value;
+      let ph=+document.getElementById("ph").value;
+      let r=+document.getElementById("rainfall").value;
+      let crop="Maize";
+      if(r>200&&t>20&&h>70) crop="Rice";
+      else if(ph>=6&&ph<=7.5&&n>50) crop="Wheat";
+      else if(t>=20&&t<=30&&r<100) crop="Groundnut";
+      document.getElementById("cropResult").innerText="✅ Recommended Crop: "+crop;
+    }
+
+    function predictYield(){
+      let r=+document.getElementById("rainfallYear").value;
+      let t=+document.getElementById("avgTemp").value;
+      let f=+document.getElementById("fertilizer").value;
+      let a=+document.getElementById("area").value;
+      let y=0.5*r+2*t-0.1*f+0.05*a;
+      document.getElementById("yieldResult").innerText="📊 Predicted Yield (kg/ha): "+y.toFixed(2);
+    }
+
+    let chart;
+    function showGraph(){
+      let n=+document.getElementById("g_nitrogen").value;
+      let p=+document.getElementById("g_phosphorus").value;
+      let k=+document.getElementById("g_potassium").value;
+      let t=+document.getElementById("g_temperature").value;
+      let h=+document.getElementById("g_humidity").value;
+      let ph=+document.getElementById("g_ph").value;
+      let r=+document.getElementById("g_rainfall").value;
+      let crop="Maize";
+      if(r>200&&t>20&&h>70) crop="Rice";
+      else if(ph>=6&&ph<=7.5&&n>50) crop="Wheat";
+      else if(t>=20&&t<=30&&r<100) crop="Groundnut";
+      document.getElementById("graphResult").innerText="✅ Recommended Crop: "+crop;
+      const labels=["Nitrogen","Phosphorus","Potassium","Temperature","Humidity","pH","Rainfall"];
+      const values=[n,p,k,t,h,ph,r];
+      if(chart) chart.destroy();
+      chart=new Chart(document.getElementById("cropChart"),{
+        type:"bar",
+        data:{labels:labels,datasets:[{label:"Input Values",data:values,backgroundColor:["#3498db","#9b59b6","#e67e22","#2ecc71","#f1c40f","#34495e","#1abc9c"]}]},
+        options:{scales:{y:{beginAtZero:true}}}
+      });
+    }
+  </script>
+</body>
+</html>
